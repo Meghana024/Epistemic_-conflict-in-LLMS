@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECAD - Epistemic Conflict-Aware Drift Analyzer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="/static/styles.css?v=1.3">
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo-area">
+                <svg class="header-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M7.5 10.5C8.32843 10.5 9 9.82843 9 9C9 8.17157 8.32843 7.5 7.5 7.5C6.67157 7.5 6 8.17157 6 9C6 9.82843 6.67157 10.5 7.5 10.5Z" fill="currentColor"/>
+                    <path d="M16.5 10.5C17.3284 10.5 18 9.82843 18 9C18 8.17157 17.3284 7.5 16.5 7.5C15.6716 7.5 15 8.17157 15 9C15 9.82843 15.6716 10.5 16.5 10.5Z" fill="currentColor"/>
+                    <path d="M8 17C8.5 15.5 10 14.5 12 14.5C14 14.5 15.5 15.5 16 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <div class="logo-text">
+                    <h1>ECAD <span class="badge">v1.2</span></h1>
+                    <p>Epistemic Conflict-Aware Drift Detection</p>
+                </div>
+            </div>
+            <div class="header-status">
+                <span class="status-indicator online"></span>
+                <span id="backend-status">Connected to Backend</span>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <div class="main-layout">
+            <!-- SIDEBAR CONTROLS -->
+            <aside class="sidebar">
+                <div class="panel-section">
+                    <h3 class="section-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="title-icon"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        Configuration
+                    </h3>
+                    
+                    <div class="control-group">
+                        <label for="sample-select">Load StrategyQA Sample</label>
+                        <select id="sample-select">
+                            <option value="" disabled selected>Select a pre-loaded question...</option>
+                            <!-- JS will load these -->
+                        </select>
+                    </div>
+
+
+
+                    <div class="control-group text-input-group">
+                        <label for="question-input">Or Enter Custom Question</label>
+                        <textarea id="question-input" rows="3" placeholder="Enter a yes/no reasoning question (e.g. Would an Olympic athlete be tired out after running a mile?)..."></textarea>
+                    </div>
+
+                    <div class="control-group slider-group">
+                        <div class="slider-header">
+                            <label for="temp-slider">Temperature</label>
+                            <span id="temp-val">0.8</span>
+                        </div>
+                        <input type="range" id="temp-slider" min="0.5" max="1.5" step="0.1" value="0.8" oninput="document.getElementById('temp-val').innerText = this.value">
+                    </div>
+
+                    <button id="run-btn" class="glow-button">
+                        <span class="btn-text">Run ECAD Pipeline</span>
+                        <span class="btn-loader hidden"></span>
+                    </button>
+                </div>
+
+                <!-- PIPELINE PROCESS LOGGER -->
+                <div class="panel-section log-section">
+                    <h3 class="section-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="title-icon"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg>
+                        Execution Pipeline Log
+                    </h3>
+                    <div class="pipeline-logs" id="pipeline-logs">
+                        <div class="log-entry system">System initialized. Awaiting input query.</div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MAIN WORKSPACE -->
+            <main class="workspace-content">
+                <!-- PREDICTION BANNER -->
+                <section class="banner-section card-glass hidden" id="prediction-card">
+                    <div class="prediction-header">
+                        <h2>Analysis Result</h2>
+                        <div class="question-text" id="result-question"></div>
+                    </div>
+                    <div class="prediction-body">
+                        <div class="prediction-badge-container">
+                            <span class="label">PREDICTED ANSWER</span>
+                            <div class="answer-badge" id="predicted-answer">-</div>
+                        </div>
+                        <div class="stability-score-container">
+                            <span class="label">STABILITY (CONFIDENCE)</span>
+                            <div class="score-value" id="confidence-percentage">0%</div>
+                            <div class="score-bar-bg">
+                                <div class="score-bar-fill" id="confidence-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- METRICS GRID -->
+                <section class="metrics-grid hidden" id="metrics-card">
+                    <!-- STABILITY CARD -->
+                    <div class="metric-card card-glass text-cyan">
+                        <div class="metric-header">
+                            <span>Stability Score</span>
+                            <span class="metric-value" id="metric-stability">0.00</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill bg-cyan" id="bar-stability" style="width: 0%"></div>
+                        </div>
+                        <p class="metric-desc">Balances similarity network centrality (+20%), consensus (+30%), and anchor agreement (+25%) against drift (-10%) and conflict (-15%).</p>
+                    </div>
+
+                    <!-- CONFLICT CARD -->
+                    <div class="metric-card card-glass text-red">
+                        <div class="metric-header">
+                            <span>Conflict (Contradiction)</span>
+                            <span class="metric-value" id="metric-conflict">0.00</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill bg-red" id="bar-conflict" style="width: 0%"></div>
+                        </div>
+                        <p class="metric-desc">Measures the average contradiction score between reasoning paths based on natural language inference (MNLI model).</p>
+                    </div>
+
+                    <!-- DRIFT CARD -->
+                    <div class="metric-card card-glass text-purple">
+                        <div class="metric-header">
+                            <span>Drift Index</span>
+                            <span class="metric-value" id="metric-drift">0.00</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill bg-purple" id="bar-drift" style="width: 0%"></div>
+                        </div>
+                        <p class="metric-desc">Represents semantic deviation of generated reasoning paths from the central consensus anchor node.</p>
+                    </div>
+
+                    <!-- ENERGY CARD -->
+                    <div class="metric-card card-glass text-blue">
+                        <div class="metric-header">
+                            <span>Epistemic Energy</span>
+                            <span class="metric-value" id="metric-energy">0.00</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill bg-blue" id="bar-energy" style="width: 0%"></div>
+                        </div>
+                        <p class="metric-desc">Calculated as: <code>0.5*Conflict + 0.3*Drift - 0.2*Agreement</code>. High energy signals unstable reasoning consensus.</p>
+                    </div>
+                </section>
+
+                <!-- TABBED VISUALIZATION PANELS -->
+                <section class="visuals-section card-glass hidden" id="visuals-card">
+                    <div class="tabs-header">
+                        <button class="tab-btn active" onclick="switchTab('heatmap-tab')">Semantic heatmaps</button>
+                        <button class="tab-btn" onclick="switchTab('paths-tab')">Reasoning Path Analysis</button>
+                    </div>
+                    
+                    <div class="tab-content">
+                        <!-- TAB 2: HEATMAP GRIDS -->
+                        <div id="heatmap-tab" class="tab-panel active">
+                            <div class="heatmap-container-row">
+                                <!-- Similarity Heatmap -->
+                                <div class="heatmap-box">
+                                    <h3>Similarity Matrix (Sentence-BERT)</h3>
+                                    <p class="matrix-desc">Shows semantic closeness between reasoning paths.</p>
+                                    <div class="heatmap-grid-wrapper">
+                                        <div class="matrix-labels-top" id="sim-labels-top"></div>
+                                        <div class="matrix-labels-left" id="sim-labels-left"></div>
+                                        <div class="matrix-grid" id="similarity-grid-root"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Contradiction Heatmap -->
+                                <div class="heatmap-box">
+                                    <h3>Contradiction Matrix (BART-Large-MNLI)</h3>
+                                    <p class="matrix-desc">Probability of logical conflict/negation between reasoning paths.</p>
+                                    <div class="heatmap-grid-wrapper">
+                                        <div class="matrix-labels-top" id="conf-labels-top"></div>
+                                        <div class="matrix-labels-left" id="conf-labels-left"></div>
+                                        <div class="matrix-grid" id="conflict-grid-root"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="cell-detail-inspector" class="cell-inspector">
+                                Hover over a matrix cell to view details.
+                            </div>
+                        </div>
+
+                        <!-- TAB 3: DETAILED REASONING PATHS -->
+                        <div id="paths-tab" class="tab-panel">
+                            <div class="paths-filter-bar">
+                                <h3>Generated Paths Comparison</h3>
+                                <div class="filter-actions">
+                                    <button class="filter-btn active" onclick="filterPaths('all')">All Paths (12)</button>
+                                    <button class="filter-btn" onclick="filterPaths('cluster-0')">Cluster 0</button>
+                                    <button class="filter-btn" onclick="filterPaths('cluster-1')">Cluster 1</button>
+                                    <button class="filter-btn" onclick="filterPaths('cluster-2')">Cluster 2</button>
+                                </div>
+                            </div>
+                            <div class="paths-cards-container" id="paths-cards-root">
+                                <!-- Cards will be loaded dynamically by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- PLACEHOLDER HERO SCREEN -->
+                <section class="hero-screen" id="hero-screen">
+                    <div class="hero-content">
+                        <div class="hero-visual">
+                            <div class="neural-pulse"></div>
+                            <div class="neural-ring ring-1"></div>
+                            <div class="neural-ring ring-2"></div>
+                            <div class="neural-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"/>
+                                    <path d="M12 8V16"/>
+                                    <path d="M8 12H16"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <h2>Analyze Epistemic Divergence in LLM Reasoning</h2>
+                        <p>ECAD analyzes multiple reasoning paths generated by your LLM to detect contradictions (conflict), evaluate semantic drifts, and calculate confidence labels via spectral clustering on similarity graphs.</p>
+                        <p class="secondary-text">Select one of the sample questions from the sidebar or write a custom question, then press <strong>Run ECAD Pipeline</strong> to begin.</p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Custom JS script -->
+    <script src="/static/app.js?v=1.4"></script>
+</body>
+</html>
